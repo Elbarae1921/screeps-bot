@@ -67,6 +67,15 @@ export const getRoomEnergy = (): number => {
     );
 };
 
+// ─── Controller Resolution ────────────────────────────────────────
+
+/**
+ * Get the controller for a room.
+ */
+export const getController = (room: Room): StructureController | null => {
+    return room.controller ?? null;
+};
+
 // ─── Source Resolution ────────────────────────────────────────────
 
 /**

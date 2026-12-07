@@ -1,9 +1,9 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `9` (next)
-- **Last Session**: phase3-lifecycle (2026-12-07)
-- **Notes**: Phase 3 complete. Zero type errors, zero lint errors. Build verified.
+- **Current Step**: `11` (next)
+- **Last Session**: phase4-building (2026-12-07)
+- **Notes**: Phase 4 complete. Zero type errors, zero lint errors. Build verified.
 
 ## Session Protocol
 Each session should:
@@ -43,9 +43,9 @@ Each session should:
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
-| 9 | Implement Upgrader role — upgrade controller with energy management | `pending` | withdraw energy → upgrade controller, mine when empty |
-| 10 | Implement Builder role — build & repair structures, priority system | `pending` | build CS by priority, repair damaged structures, withdraw when empty |
-| 11 | Implement room maintenance — rebuild destroyed structures from ruins, road maintenance | `pending` | scan ruins → recreate CS, maintain road HP |
+| 9 | Implement Upgrader role — upgrade controller with energy management | `done` | withdraw from containers → upgrade controller, harvest fallback when empty |
+| 10 | Implement Builder role — build & repair structures, priority system | `done` | CS by priority (spawn→extension→container→road→tower), repair damaged structures by damage×priority score, harvest fallback |
+| 11 | Implement room maintenance — rebuild destroyed structures from ruins, road maintenance | `done` | scan ruins → recreate CS (tracked in memory to avoid duplicates), road maintenance stub (roads can't be directly repaired in-game), status reporting |
 
 # Phase 5: Expansion & Polish
 

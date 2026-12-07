@@ -1,8 +1,10 @@
 import { CreepRole } from './roles';
 
-// Import role handlers (implemented in Phase 2)
+// Import role handlers (implemented in Phase 2 and Phase 4)
 import { minerLoop } from './roles/miner';
 import { harvesterLoop } from './roles/harvester';
+import { upgraderLoop } from './roles/upgrader';
+import { builderLoop } from './roles/builder';
 
 // ─── Creep Dispatcher ─────────────────────────────────────────────
 
@@ -13,12 +15,8 @@ export const creepWorkers = () => {
     const roleHandlerMap: Record<CreepRole, (creep: Creep) => void> = {
         miner: minerLoop,
         harvester: harvesterLoop,
-        upgrader: () => {
-            /* Step 9: implement upgrader */
-        },
-        builder: () => {
-            /* Step 10: implement builder */
-        },
+        upgrader: upgraderLoop,
+        builder: builderLoop,
         transporter: () => {
             /* Step 12: implement transporter */
         },

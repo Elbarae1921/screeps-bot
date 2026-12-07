@@ -19,6 +19,10 @@ declare global {
         creepCounter?: number;
     }
 
+    interface RoomMemory {
+        recoveredStructures?: Record<string, string>;
+    }
+
     // ─── Custom Property Shorthands on Room ───────────────────────
     interface Room {
         containers: RoomPosition[];
