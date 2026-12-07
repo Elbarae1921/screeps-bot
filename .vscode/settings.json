@@ -1,4 +1,5 @@
 {
     "editor.formatOnSave": true,
-    "cSpell.words": ["repairables", "upgrader", "upgraders"]
+    "cSpell.words": ["repairables", "upgrader", "upgraders"],
+    "typescript.tsdk": "node_modules/typescript/lib"
 }

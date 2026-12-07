@@ -1,7 +1,7 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `1` (in progress)
+- **Current Step**: `4` (next)
 - **Last Session**: planning (2026-12-07)
 - **Notes**: Source is empty stubs. `dist/` is stale — do NOT use as reference. Build system (rollup + ts) in place and working. Target: Screeps World. Both Power Creeps and Ravagers are World features.
 
@@ -20,9 +20,9 @@ Each session should:
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
-| 1 | Create project structure — folder layout, type declarations, constants | `in-progress` | src/modules/{creeps,rooms,utils,config}, declarations.ts, constants.ts |
-| 2 | Implement core helpers — memory management, object resolution, movement helpers, logging | `pending` | utils/memory.ts, utils/objects.ts, utils/path.ts, utils/log.ts |
-| 3 | Wire up main loop — modular entry points, session ordering | `pending` | main.ts: cleanMemory → spawnCreeps → creepWorkers → roomMaintenance → logging |
+| 1 | Create project structure — folder layout, type declarations, constants | `done` | src/modules/{creeps,rooms,utils,config}, declarations.ts, constants.ts |
+| 2 | Implement core helpers — memory management, object resolution, movement helpers, logging | `done` | utils/memory.ts, utils/objects.ts, utils/path.ts, utils/log.ts |
+| 3 | Wire up main loop — modular entry points, session ordering | `done` | main.ts: cleanMemory → spawnCreeps → creepWorkers → roomMaintenance → logging |
 
 # Phase 2: Economy (energy management)
 

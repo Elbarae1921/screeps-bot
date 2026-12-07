@@ -1,0 +1,74 @@
+import { getSources, getActiveSources } from '../../utils/objects';
+import { moveToStructure } from '../../utils/path';
+
+/**
+ * Miner role: harvest energy sources and deposit into containers or spawns.
+ * This is a basic implementation — full version in Step 4.
+ */
+export const minerLoop = (creep: Creep) => {
+    const mem = creep.memory as any;
+    const sourceName = mem.source as string | undefined;
+    const room = creep.room;
+    if (!room) return;
+
+    // Find a source to work on if none assigned
+    let source: Source | null = null;
+    if (sourceName) {
+        const parts = sourceName.split(',').map(Number);
+        if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+            const pos = new RoomPosition(parts[0], parts[1], room.name);
+            const sources = getSources(room);
+            source = sources.find((s: Source) => s.pos.isEqualTo(pos)) ?? null;
+        }
+    }
+
+    if (!source) {
+        const activeSources = getActiveSources(room);
+        if (activeSources.length > 0) {
+            source = activeSources[0];
+            mem.source = source.pos.toString();
+        } else {
+            // No active sources — idle until next tick
+            return;
+        }
+    }
+
+    const range = creep.pos.getRangeTo(source);
+
+    if (range > 1) {
+        moveToStructure(creep, source);
+        return;
+    }
+
+    // Harvest energy
+    const result = creep.harvest(source);
+    if (result === OK) {
+        // Check if we should deposit
+        const carry = creep.store.getUsedCapacity();
+        if (carry && carry > 0) {
+            depositEnergy(creep);
+        }
+        return;
+    }
+
+    // Harvest failed — check if source is blocked
+    if (result === ERR_NOT_IN_RANGE) {
+        moveToStructure(creep, source);
+    }
+};
+
+/**
+ * Transfer energy from the creep to a nearby container or spawn.
+ */
+const depositEnergy = (creep: Creep) => {
+    const containers = creep.room.find(FIND_STRUCTURES, {
+        filter: (s: Structure) => s.structureType === STRUCTURE_CONTAINER
+    }) as StructureContainer[];
+
+    for (const container of containers) {
+        if (creep.pos.getRangeTo(container) <= 1) {
+            const result = creep.transfer(container, RESOURCE_ENERGY);
+            if (result === OK) return;
+        }
+    }
+};

@@ -2,6 +2,7 @@
     "compilerOptions": {
         "module": "ESNext",
         "lib": ["ESNext"],
+        "types": ["@types/screeps", "@types/node"],
         "declaration": true,
         "removeComments": false,
         "emitDecoratorMetadata": true,
@@ -11,6 +12,10 @@
         "sourceMap": true,
         "outDir": "dist",
         "baseUrl": "src",
+        "moduleResolution": "node",
+        "paths": {
+            "*": ["*", "modules/*"]
+        },
         "incremental": true,
         "strict": true
     },

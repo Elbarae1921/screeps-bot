@@ -1,6 +1,43 @@
-// Extend global/Screeps types here
+/// <reference types="@types/screeps" />
+
+import { BodyPart } from './config';
+
+// ─── Bot Memory Types ─────────────────────────────────────────────
+
+export interface CreepMemory {
+    name?: string;
+    role: string;
+    target?: string;
+    source?: string;
+    tick?: number;
+    [key: string]: unknown;
+}
+
 declare global {
-    interface Memory {}
+    // Bot-specific global memory properties
+    interface Memory {
+        creepCounter?: number;
+    }
+
+    // ─── Custom Property Shorthands on Room ───────────────────────
+    interface Room {
+        containers: RoomPosition[];
+        roadPositions: Set<RoomPosition>;
+    }
+
+    // ─── Custom Property Shorthands on Structure ──────────────────
+    interface Structure {
+        isDamaged: boolean;
+    }
+
+    // ─── Custom Property Shorthands on Creep ──────────────────────
+    interface Creep {
+        bodyParts: { type: BodyPart; amount: number }[];
+        hasBodyPart: (type: BodyPart) => boolean;
+        hasAllBodyParts: (types: BodyPart[]) => boolean;
+        freeCapacity: number;
+        usedCapacity: number;
+    }
 }
 
 export {};
