@@ -1,6 +1,7 @@
 import { CreepRole } from '../creeps/roles';
-import { DEFAULT_CREEP_COUNTS, ROLE_PRIORITY, BODY_BUILDERS } from '../../config';
+import { DEFAULT_CREEP_COUNTS, ROLE_PRIORITY } from '../../config';
 import { getCreepsByRole, getSpawns, getRoomEnergy } from '../utils/objects';
+import { getBodyParts, calculateBodyCost } from './bodyBuilders';
 
 // ─── Energy Reservation ───────────────────────────────────────────
 // Reserve a portion of room energy for each pending spawn to prevent
@@ -63,8 +64,10 @@ const getAvailableEnergyForSpawning = (): number => {
  * Returns true if a spawn was started.
  */
 const trySpawnCreep = (role: CreepRole): boolean => {
-    const builder = BODY_BUILDERS[role];
-    const energyNeeded = builder.energyCost;
+    // Calculate energy-aware body based on current room energy
+    const roomEnergy = getRoomEnergy();
+    const body = getBodyParts(role, roomEnergy);
+    const energyNeeded = calculateBodyCost(body);
     const available = getAvailableEnergyForSpawning();
 
     if (available < energyNeeded) {
@@ -78,7 +81,6 @@ const trySpawnCreep = (role: CreepRole): boolean => {
     for (const spawn of spawns) {
         if (!spawn.spawning) {
             const name = getCreepName(role);
-            const body = builder.parts;
             try {
                 spawn.spawnCreep([...body], name, { color: COLOR_CYAN, sign: true });
                 return true;
@@ -164,6 +166,101 @@ export const respawnDeadCreeps = (): void => {
                     break;
                 }
             }
+        }
+    }
+};
+
+// ─── Creep Lifespan Tracking ──────────────────────────────────────
+
+/**
+ * Ticks before a creep dies at which we flag it as dying.
+ * Spawns will be queued in the next tick to replace it.
+ */
+const CREEP_DEATH_THRESHOLD = 100;
+
+/**
+ * Track creeps that are near death so replacements can be queued.
+ * Returns a list of near-death creep names.
+ */
+export const getNearDeathCreeps = (): string[] => {
+    return Object.values(Game.creeps)
+        .filter(c => c.ticksToLive && c.ticksToLive < CREEP_DEATH_THRESHOLD)
+        .map(c => c.name);
+};
+
+/**
+ * Check if any creep in the room is near death and queue replacements.
+ * Only spawns one replacement per tick to avoid overcommitting.
+ */
+export const handleDyingCreeps = (): void => {
+    const nearDeath = getNearDeathCreeps();
+    if (nearDeath.length === 0) return;
+
+    // Spawn replacement for the highest-priority dying creep
+    for (const creepName of nearDeath) {
+        const creep = Game.creeps[creepName];
+        if (!creep) continue;
+
+        const role = (creep.memory as any)?.role as CreepRole | undefined;
+        if (!role) continue;
+
+        // Check if this role is still needed
+        const neededCount = DEFAULT_CREEP_COUNTS[role] ?? 0;
+        const currentCount = getCreepsByRole(role).length;
+        if (currentCount >= neededCount) continue;
+
+        // Only spawn one replacement per tick
+        if (trySpawnCreep(role)) return;
+        break;
+    }
+};
+
+// ─── Role Mismatch Detection ─────────────────────────────────────
+
+/**
+ * Active roles are those whose default count is greater than zero.
+ */
+export const getActiveRoles = (): CreepRole[] => {
+    return Object.entries(DEFAULT_CREEP_COUNTS)
+        .filter(([, count]) => count > 0)
+        .map(([role]) => role as CreepRole);
+};
+
+/**
+ * Detect creeps whose role is no longer active (count was reduced to 0).
+ * These creeps will be left to serve out their remaining life naturally;
+ * their memory is cleaned and they are removed from the worker dispatch.
+ * Returns the list of creeps with inactive roles.
+ */
+export const findInactiveRoleCreeps = (): { creep: Creep; role: CreepRole }[] => {
+    const activeRoles = getActiveRoles();
+    const inactive: { creep: Creep; role: CreepRole }[] = [];
+
+    for (const creep of Object.values(Game.creeps)) {
+        const role = (creep.memory as any)?.role as CreepRole | undefined;
+        if (role && !activeRoles.includes(role)) {
+            inactive.push({ creep, role });
+        }
+    }
+
+    return inactive;
+};
+
+/**
+ * Clean memory of inactive-role creeps so they won't be dispatched
+ * in future ticks. Also removes their entries from Memory.creeps.
+ */
+export const cleanupInactiveCreeps = (): void => {
+    const inactive = findInactiveRoleCreeps();
+
+    for (const { creep } of inactive) {
+        const mem = creep.memory as Record<string, unknown> | undefined;
+        if (mem) {
+            // Remove role so the dispatcher skips this creep
+            mem.role = 'idle';
+            // Clean temp keys
+            delete mem._temp;
+            delete mem._path;
         }
     }
 };

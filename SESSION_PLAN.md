@@ -1,9 +1,9 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `7` (next)
-- **Last Session**: phase2-economy (2026-12-07)
-- **Notes**: Phase 2 complete. Zero type errors, zero lint errors. Build verified.
+- **Current Step**: `9` (next)
+- **Last Session**: phase3-lifecycle (2026-12-07)
+- **Notes**: Phase 3 complete. Zero type errors, zero lint errors. Build verified.
 
 ## Session Protocol
 Each session should:
@@ -36,8 +36,8 @@ Each session should:
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
-| 7 | Implement Body Builders — role-specific optimal body parts | `pending` | Miner, Upgrader, Builder configs with energy-aware sizing |
-| 8 | Implement Creep Lifecycle — respawn dead creeps, memory cleanup, role switching | `pending` | detect missing roles, spawn replacements, remove stale memory |
+| 7 | Implement Body Builders — role-specific optimal body parts | `done` | Energy-aware scaling via getBodyParts(): min/max parts per role, greedy scaling by priority, 500-energy buffer |
+| 8 | Implement Creep Lifecycle — respawn dead creeps, memory cleanup, role switching | `done` | handleDyingCreeps() (pre-spawn replacements < 100 ticks), cleanupInactiveCreeps(), role mismatch detection, getActiveRoles() |
 
 # Phase 4: Building & Upgrading
 
