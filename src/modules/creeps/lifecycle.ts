@@ -22,7 +22,7 @@ const trySpawnCreep = (role: CreepRole): boolean => {
             const name = getCreepName(role);
             const body = builder.parts;
             try {
-                spawn.spawnCreep([...body], name, { color: COLOR_CYAN, sign: true } as any);
+                spawn.spawnCreep([...body], name, { color: COLOR_CYAN, sign: true });
                 return true;
             } catch {
                 // Spawn failed (not enough energy, etc.)
@@ -71,6 +71,36 @@ export const spawnCreeps = () => {
             if (!trySpawnCreep(role)) {
                 // Out of energy — stop trying
                 break;
+            }
+        }
+    }
+};
+
+// ─── Dead Creep Respawn ──────────────────────────────────────────
+
+/**
+ * Respawn creeps that have died or are missing.
+ * Checks each role's count against defaults and spawns replacements.
+ * Higher priority roles are respawned first.
+ */
+export const respawnDeadCreeps = (): void => {
+    const roleEntries = Object.entries(DEFAULT_CREEP_COUNTS);
+
+    // Sort by priority (highest first)
+    roleEntries.sort(
+        (a, b) => (ROLE_PRIORITY[b[0] as CreepRole] ?? 0) - (ROLE_PRIORITY[a[0] as CreepRole] ?? 0)
+    );
+
+    for (const [roleStr, count] of roleEntries) {
+        const role = roleStr as CreepRole;
+        const current = getCreepsByRole(role).length;
+        const needed = count - current;
+
+        if (needed > 0) {
+            for (let i = 0; i < needed; i++) {
+                if (!trySpawnCreep(role)) {
+                    break;
+                }
             }
         }
     }

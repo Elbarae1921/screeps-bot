@@ -31,7 +31,7 @@ export const getSpawns = (): StructureSpawn[] => {
  * Get all extensions in the current room.
  */
 export const getExtensions = (roomName?: string): StructureExtension[] => {
-    const targetRoom = roomName ?? Game.spawns['Spawn1']?.room.name;
+    const targetRoom = roomName ?? Object.values(Game.spawns)[0]?.room.name;
     if (!targetRoom) return [];
     const room = Game.rooms[targetRoom];
     if (!room) return [];
@@ -44,12 +44,16 @@ export const getExtensions = (roomName?: string): StructureExtension[] => {
  * Get room energy capacity (sum of all extensions + spawn energy).
  */
 export const getRoomEnergyCapacity = (): number => {
+    const spawns = Object.values(Game.spawns);
     const extensions = getExtensions();
     const extensionCapacity = extensions.reduce(
         (sum, ext) => sum + (ext.store.getCapacity(RESOURCE_ENERGY) ?? 0),
         0
     );
-    const spawnEnergy = Game.spawns['Spawn1']?.room.energyCapacityAvailable ?? 0;
+    const spawnEnergy = spawns.reduce(
+        (sum, spawn) => sum + (spawn.room.energyCapacityAvailable ?? 0),
+        0
+    );
     return extensionCapacity + spawnEnergy;
 };
 
@@ -57,7 +61,10 @@ export const getRoomEnergyCapacity = (): number => {
  * Get room available energy.
  */
 export const getRoomEnergy = (): number => {
-    return Game.spawns['Spawn1']?.room.energyAvailable ?? 0;
+    return Object.values(Game.spawns).reduce(
+        (sum, spawn) => sum + (spawn.room.energyAvailable ?? 0),
+        0
+    );
 };
 
 // ─── Source Resolution ────────────────────────────────────────────

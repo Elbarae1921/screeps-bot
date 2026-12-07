@@ -1,4 +1,9 @@
-import { getSources, getActiveSources } from '../../utils/objects';
+import {
+    getSources,
+    getActiveSources,
+    findNearestLowestExtension,
+    findNearestSpawn
+} from '../../utils/objects';
 import { moveToStructure } from '../../utils/path';
 
 /**
@@ -61,6 +66,7 @@ export const minerLoop = (creep: Creep) => {
  * Transfer energy from the creep to a nearby container or spawn.
  */
 const depositEnergy = (creep: Creep) => {
+    // 1. Try containers first (existing behavior)
     const containers = creep.room.find(FIND_STRUCTURES, {
         filter: (s: Structure) => s.structureType === STRUCTURE_CONTAINER
     }) as StructureContainer[];
@@ -68,7 +74,43 @@ const depositEnergy = (creep: Creep) => {
     for (const container of containers) {
         if (creep.pos.getRangeTo(container) <= 1) {
             const result = creep.transfer(container, RESOURCE_ENERGY);
-            if (result === OK) return;
+            if (result === OK) {
+                const mem = creep.memory as any;
+                delete mem.source;
+                return;
+            }
+        }
+    }
+
+    // 2. Fallback: nearest extension with lowest energy ratio
+    const nearestExt = findNearestLowestExtension(creep.pos, creep.room);
+    if (nearestExt) {
+        const range = creep.pos.getRangeTo(nearestExt);
+        if (range > 1) {
+            moveToStructure(creep, nearestExt);
+        } else {
+            const result = creep.transfer(nearestExt, RESOURCE_ENERGY);
+            if (result === OK) {
+                const mem = creep.memory as any;
+                delete mem.source;
+                return;
+            }
+        }
+    }
+
+    // 3. Fallback: nearest spawn
+    const nearestSpawn = findNearestSpawn(creep.pos);
+    if (nearestSpawn) {
+        const range = creep.pos.getRangeTo(nearestSpawn);
+        if (range > 1) {
+            moveToStructure(creep, nearestSpawn);
+        } else {
+            const result = creep.transfer(nearestSpawn, RESOURCE_ENERGY);
+            if (result === OK) {
+                const mem = creep.memory as any;
+                delete mem.source;
+                return;
+            }
         }
     }
 };

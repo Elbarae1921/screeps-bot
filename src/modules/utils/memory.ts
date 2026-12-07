@@ -92,9 +92,23 @@ export const cleanRoomMemory = (): void => {
     }
 };
 
+/**
+ * Remove stale memory entries from Memory.creeps for creeps that no longer exist.
+ * Called at the start of every tick to prevent memory bloat.
+ */
+export const cleanStaleCreepMemory = (): void => {
+    if (!Memory.creeps) return;
+    const existingNames = new Set(Object.keys(Game.creeps));
+    const staleCreeps = Object.keys(Memory.creeps).filter(name => !existingNames.has(name));
+    for (const name of staleCreeps) {
+        delete Memory.creeps[name];
+    }
+};
+
 // ─── Main cleanMemory entry point (called from main.ts) ───────────
 
 export const cleanMemory = (): void => {
     cleanCreepMemory();
+    cleanStaleCreepMemory();
     cleanRoomMemory();
 };

@@ -19,25 +19,42 @@ const ROLE_LABELS: Record<CreepRole, string> = {
  * Includes energy levels, creep counts, and controller level.
  */
 export const logRoomStatus = (): void => {
-    const spawn = Game.spawns['Spawn1'];
-    if (!spawn) return;
+    const spawns = Object.values(Game.spawns);
 
-    const room = spawn.room;
-    const energy = getRoomEnergy();
-    const capacity = getRoomEnergyCapacity();
-    const controller = room.controller;
+    if (spawns.length === 0) {
+        console.log('No spawns found');
+        return;
+    }
 
-    // Energy summary
-    const energyPct = capacity > 0 ? Math.round((energy / capacity) * 100) : 0;
-    console.log('[' + room.name + '] Energy: ' + energy + '/' + capacity + ' (' + energyPct + '%)');
+    for (const spawn of spawns) {
+        const room = spawn.room;
+        const controller = room.controller;
 
-    // Controller level
-    if (controller) {
-        const nextLevelCost =
-            controller.level < 8 ? controller.progressTotal - controller.progress : 0;
-        const rclStr = 'RCL ' + controller.level;
-        const nextStr = nextLevelCost > 0 ? ' (+' + nextLevelCost + ' to next)' : ' [MAX]';
-        console.log('   ' + rclStr + nextStr);
+        // Energy summary
+        const energyPct =
+            getRoomEnergyCapacity() > 0
+                ? Math.round((getRoomEnergy() / getRoomEnergyCapacity()) * 100)
+                : 0;
+        console.log(
+            '[' +
+                room.name +
+                '] Energy: ' +
+                getRoomEnergy() +
+                '/' +
+                getRoomEnergyCapacity() +
+                ' (' +
+                energyPct +
+                '%)'
+        );
+
+        // Controller level
+        if (controller) {
+            const nextLevelCost =
+                controller.level < 8 ? controller.progressTotal - controller.progress : 0;
+            const rclStr = 'RCL ' + controller.level;
+            const nextStr = nextLevelCost > 0 ? ' (+' + nextLevelCost + ' to next)' : ' [MAX]';
+            console.log('   ' + rclStr + nextStr);
+        }
     }
 
     // Creep counts by role

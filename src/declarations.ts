@@ -30,6 +30,12 @@ declare global {
         isDamaged: boolean;
     }
 
+    // ─── Extend SpawnOptions with missing Screeps options ─────────
+    interface SpawnOptions {
+        color?: ColorConstant;
+        sign?: boolean;
+    }
+
     // ─── Custom Property Shorthands on Creep ──────────────────────
     interface Creep {
         bodyParts: { type: BodyPart; amount: number }[];

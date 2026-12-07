@@ -126,7 +126,15 @@ export const findPathCost = (
 
 /**
  * Move a creep using a pre-computed path (array of PathStep).
- * Returns the result of the first move.
+ *
+ * The path array is mutated in-place: when the creep reaches a step
+ * (range <= 1), that step is popped and the creep continues toward
+ * the next step on the following tick. The caller passes their path
+ * array directly and calls this function each tick until the array
+ * is empty and the function returns `OK`.
+ *
+ * Returns the result of the move, or `OK` when adjacent to the
+ * current step or the path is exhausted.
  */
 export const moveByPath = (creep: Creep, path: PathStep[]): number => {
     if (path.length === 0) {
@@ -138,8 +146,9 @@ export const moveByPath = (creep: Creep, path: PathStep[]): number => {
     const range = creep.pos.getRangeTo(target);
 
     if (range <= 1) {
-        // Consume this step
-        return OK;
+        // Reached this step — consume it and recurse toward the next
+        path.shift();
+        return moveByPath(creep, path);
     }
 
     const direction = findDirectionTo(creep.pos, target);

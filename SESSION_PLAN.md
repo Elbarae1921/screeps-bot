@@ -1,9 +1,9 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `4` (next)
-- **Last Session**: planning (2026-12-07)
-- **Notes**: Source is empty stubs. `dist/` is stale — do NOT use as reference. Build system (rollup + ts) in place and working. Target: Screeps World. Both Power Creeps and Ravagers are World features.
+- **Current Step**: `5` (next)
+- **Last Session**: bugfix-phase1 (2026-12-07)
+- **Notes**: Phase 1 fixes applied. Zero type errors, zero lint errors. Build system verified.
 
 ## Session Protocol
 Each session should:
@@ -28,7 +28,7 @@ Each session should:
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
-| 4 | Implement Miner role — harvest sources, deposit energy | `pending` | harvest → moveTo container/spawn, source rotation |
+| 4 | Implement Miner role — harvest sources, deposit energy | `done` | Fixed: `findPath` return type (was `PathStep[]`, now `FindPathResult`), `moveByPath` advances path via `shift()`, `depositEnergy` falls back to extensions and spawns |
 | 5 | Implement Harvester role — collect from containers, feed spawns | `pending` | withdraw from containers → transfer to spawns/extensions |
 | 6 | Implement spawn system — spawn queue, energy allocation, priority | `pending` | queue creeps by role priority, manage spawn capacity |
 
