@@ -1,9 +1,9 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `5` (next)
-- **Last Session**: bugfix-phase1 (2026-12-07)
-- **Notes**: Phase 1 fixes applied. Zero type errors, zero lint errors. Build system verified.
+- **Current Step**: `7` (next)
+- **Last Session**: phase2-economy (2026-12-07)
+- **Notes**: Phase 2 complete. Zero type errors, zero lint errors. Build verified.
 
 ## Session Protocol
 Each session should:
@@ -29,8 +29,8 @@ Each session should:
 | # | Step | Status | Notes |
 |---|------|--------|-------|
 | 4 | Implement Miner role — harvest sources, deposit energy | `done` | Fixed: `findPath` return type (was `PathStep[]`, now `FindPathResult`), `moveByPath` advances path via `shift()`, `depositEnergy` falls back to extensions and spawns |
-| 5 | Implement Harvester role — collect from containers, feed spawns | `pending` | withdraw from containers → transfer to spawns/extensions |
-| 6 | Implement spawn system — spawn queue, energy allocation, priority | `pending` | queue creeps by role priority, manage spawn capacity |
+| 5 | Implement Harvester role — collect from containers, feed spawns | `done` | withdraw from containers → transfer to spawns/extensions |
+| 6 | Implement spawn system — spawn queue, energy allocation, priority | `done` | energy reservation system (500 energy buffer), tick-scoped reset, multi-spawn awareness |
 
 # Phase 3: Creep Lifecycle
 

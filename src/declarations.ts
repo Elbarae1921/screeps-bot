@@ -36,6 +36,11 @@ declare global {
         sign?: boolean;
     }
 
+    // ─── Ensure tick is available on Game (World feature) ─────────
+    interface Game {
+        tick: number;
+    }
+
     // ─── Custom Property Shorthands on Creep ──────────────────────
     interface Creep {
         bodyParts: { type: BodyPart; amount: number }[];
