@@ -1,10 +1,12 @@
 import { CreepRole } from './roles';
 
-// Import role handlers (implemented in Phase 2 and Phase 4)
+// Import role handlers (implemented in Phase 2, Phase 4, and Phase 5)
 import { minerLoop } from './roles/miner';
 import { harvesterLoop } from './roles/harvester';
 import { upgraderLoop } from './roles/upgrader';
 import { builderLoop } from './roles/builder';
+import { transporterLoop } from './roles/transporter';
+import { claimerLoop } from './roles/claimer';
 
 // ─── Creep Dispatcher ─────────────────────────────────────────────
 
@@ -17,18 +19,14 @@ export const creepWorkers = () => {
         harvester: harvesterLoop,
         upgrader: upgraderLoop,
         builder: builderLoop,
-        transporter: () => {
-            /* Step 12: implement transporter */
-        },
+        transporter: transporterLoop,
         attacker: () => {
             /* Phase 5: implement attacker */
         },
         healer: () => {
             /* Phase 5: implement healer */
         },
-        claimer: () => {
-            /* Phase 5: implement claimer */
-        }
+        claimer: claimerLoop
     };
 
     // Process all creeps, grouped by role

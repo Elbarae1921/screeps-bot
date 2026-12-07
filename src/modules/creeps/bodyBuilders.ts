@@ -40,8 +40,8 @@ export const SCALABLE_BODIES: Record<CreepRole, ScalableBodyConfig> = {
         scalePriority: ['work', 'carry', 'move']
     },
     transporter: {
-        minParts: ['carry', 'carry', 'move', 'move'],
-        maxParts: ['carry', 'carry', 'carry', 'move', 'move', 'move'],
+        minParts: ['carry', 'carry', 'carry', 'move', 'move'],
+        maxParts: ['carry', 'carry', 'carry', 'carry', 'move', 'move', 'move'],
         scalePriority: ['carry', 'move']
     },
     attacker: {
@@ -55,8 +55,8 @@ export const SCALABLE_BODIES: Record<CreepRole, ScalableBodyConfig> = {
         scalePriority: ['move', 'heal']
     },
     claimer: {
-        minParts: ['claim', 'move', 'move'],
-        maxParts: ['claim', 'move', 'move', 'move'],
+        minParts: ['claim', 'move', 'move', 'move'],
+        maxParts: ['claim', 'move', 'move', 'move', 'move', 'move'],
         scalePriority: ['move']
     }
 };

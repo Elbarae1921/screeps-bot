@@ -1,29 +1,35 @@
 import { findConstructionSites, getExtensions, isDamaged } from '../utils/objects';
 import { createConstructionSite } from './build';
 
+/**
+ * All room names the bot is aware of (rooms with spawns or creep targets).
+ */
+const getBotRooms = (): string[] => {
+    const rooms = new Set<string>();
+    for (const spawn of Object.values(Game.spawns)) {
+        rooms.add(spawn.room.name);
+    }
+    return Array.from(rooms);
+};
+
 // ─── Room Maintenance ─────────────────────────────────────────────
 
 /**
- * Perform comprehensive room maintenance:
+ * Perform comprehensive room maintenance for all bot rooms:
  *  1. Rebuild destroyed structures from ruins
  *  2. Maintain road HP
  *  3. Report room status
  */
 export const roomMaintenance = () => {
-    const spawn = Object.values(Game.spawns)[0];
-    if (!spawn) return;
+    const rooms = getBotRooms();
+    for (const roomName of rooms) {
+        const room = Game.rooms[roomName];
+        if (!room) continue;
 
-    const room = spawn.room;
-    if (!room) return;
-
-    // 1. Recover from ruins → rebuild structures
-    recoverFromRuins(room);
-
-    // 2. Maintain roads (rebuild if too damaged)
-    maintainRoads(room);
-
-    // 3. Report status
-    reportMaintenanceStatus(room);
+        recoverFromRuins(room);
+        maintainRoads(room);
+        reportMaintenanceStatus(room);
+    }
 };
 
 // ─── Ruin Recovery ────────────────────────────────────────────────

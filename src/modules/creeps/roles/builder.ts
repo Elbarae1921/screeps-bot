@@ -5,6 +5,7 @@ import {
     getDamageRatio
 } from '../../utils/objects';
 import { moveTo, moveToStructure } from '../../utils/path';
+import { DEFAULT_CONFIG } from '../../../config';
 
 // ─── Builder Role ─────────────────────────────────────────────────
 
@@ -60,20 +61,7 @@ const findBestConstructionSite = (
     sites: ConstructionSite[]
 ): ConstructionSite | null => {
     // Priority values: higher = more important
-    const priority: Record<string, number> = {
-        [STRUCTURE_SPAWN]: 100,
-        [STRUCTURE_EXTENSION]: 90,
-        [STRUCTURE_CONTAINER]: 80,
-        [STRUCTURE_ROAD]: 70,
-        [STRUCTURE_WALL]: 50,
-        [STRUCTURE_RAMPART]: 45,
-        [STRUCTURE_TOWER]: 40,
-        [STRUCTURE_LINK]: 35,
-        [STRUCTURE_OBSERVER]: 30,
-        [STRUCTURE_STORAGE]: 25,
-        [STRUCTURE_EXTRACTOR]: 20,
-        [STRUCTURE_LAB]: 15
-    };
+    const priority = DEFAULT_CONFIG.buildPriority;
 
     let bestSite: ConstructionSite | null = null;
     let bestScore = -Infinity;
@@ -134,19 +122,7 @@ const repairDamagedStructures = (creep: Creep, room: Room) => {
     if (myStructures.length === 0) return;
 
     // Priority: extensions (energy), spawns, towers, then others
-    const priority: Record<string, number> = {
-        [STRUCTURE_EXTENSION]: 100,
-        [STRUCTURE_SPAWN]: 90,
-        [STRUCTURE_TOWER]: 80,
-        [STRUCTURE_CONTAINER]: 70,
-        [STRUCTURE_LINK]: 60,
-        [STRUCTURE_ROAD]: 50,
-        [STRUCTURE_OBSERVER]: 40,
-        [STRUCTURE_STORAGE]: 35,
-        [STRUCTURE_EXTRACTOR]: 30,
-        [STRUCTURE_LAB]: 25,
-        [STRUCTURE_WALL]: 20
-    };
+    const priority = DEFAULT_CONFIG.repairPriority;
 
     // Sort by priority (damage ratio * structure priority)
     myStructures.sort((a, b) => {

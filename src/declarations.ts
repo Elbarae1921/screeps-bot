@@ -21,6 +21,15 @@ declare global {
 
     interface RoomMemory {
         recoveredStructures?: Record<string, string>;
+
+        // Multi-room tracking
+        knownRooms?: string[];
+        energyBalance?: number;
+        economyHealth?: number;
+        status?: 'unclaimed' | 'claimed' | 'active';
+        controllerLevel?: number;
+        terminalEnergy?: number;
+        hasTerminal?: boolean;
     }
 
     // ─── Custom Property Shorthands on Room ───────────────────────

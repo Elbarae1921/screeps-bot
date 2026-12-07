@@ -1,5 +1,3 @@
-// Room maintenance — rebuild ruins, maintain roads, ramparts
+// Room maintenance — rebuild ruins, maintain roads, repair structures
 
-export const roomMaintenance = () => {
-    // Step 11 will implement: scan ruins, repair roads, maintain ramparts
-};
+export { roomMaintenance } from './maintenance';

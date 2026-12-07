@@ -1,9 +1,9 @@
 # Screeps Bot - Agent Build Plan
 
 ## Progress Tracker
-- **Current Step**: `11` (next)
-- **Last Session**: phase4-building (2026-12-07)
-- **Notes**: Phase 4 complete. Zero type errors, zero lint errors. Build verified.
+- **Current Step**: `14` (done)
+- **Last Session**: phase5-expansion (2026-12-07)
+- **Notes**: Phase 5 step 13 complete. Zero type errors, zero lint errors. Build verified.
 
 ## Session Protocol
 Each session should:
@@ -51,6 +51,6 @@ Each session should:
 
 | # | Step | Status | Notes |
 |---|------|--------|-------|
-| 12 | Multi-room support — claim new rooms, energy transport between rooms | `pending` | room status evaluation, spawn transporter creeps, portal logic |
-| 13 | Config system — externalized priorities, body parts, creep counts | `pending` | config.ts with sensible defaults, per-room overrides |
-| 14 | Visualizations & monitoring — room status overlay, creep stats, debug tools | `pending` | console logging, visual overlays, status dashboard |
+| 12 | Multi-room support — claim new rooms, energy transport between rooms | `done` | Room evaluation (evaluate.ts): economy health scoring, surplus/deficit detection, inter-room connections. Transporter role: collect energy from surplus rooms (terminal → spawn → extension), deliver to needy rooms (terminal → spawn → extension), exit caching for navigation. Claimer role: navigate to target room via exits, call claimController repeatedly, upgrade controller after claiming. Config: ROOM_CONFIGS for per-room overrides. |
+| 13 | Config system — externalized priorities, body parts, creep counts | `done` | Unified CONFIG type with all bot settings: role priorities, default creep counts, room configs, energy buffer, death threshold, build/repair priorities, surplus/deficit thresholds, room defaults, memory settings, spawn sign options. Added getRoomCreepCounts() for room-specific overrides. Updated lifecycle.ts: ENERGY_BUFFER, CREEP_DEATH_THRESHOLD, spawn sign config. Updated builder.ts: buildPriority and repairPriority from config. Updated transporter.ts: surplusThreshold, terminalSurplusThreshold from config. Updated evaluate.ts: deficitBalanceThreshold, deficitEnergyThreshold from config. |
+| 14 | Visualizations & monitoring — room status overlay, creep stats, debug tools | `done` | Room visualizer (visualizer.ts): minimap overlays using RoomVisual API — economy health with color coding (HEALTHY/MODERATE/STRUGGLING/CRITICAL), controller level, energy bar with fill, creep counts by role. Multi-room summary on primary room minimap showing all managed rooms with health indicators and surplus/deficit lists. Enhanced console logging (log.ts): energy bar with block characters, RCL progress bar, formatted creep roster grouped by role, per-creep detailed stats (lifetime remaining with urgency indicators, energy carry bar, target). Tick counter with session duration tracking, memory usage monitor (bytes and percentage of 2MB limit). Visualization dispatcher with tick-based frequency throttling (configurable overlayFrequency, creepStatsFrequency). |

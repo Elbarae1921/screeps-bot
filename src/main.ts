@@ -1,5 +1,5 @@
 import { cleanMemory } from './modules/utils/memory';
-import { logRoomStatus } from './modules/utils/log';
+import { logRoomStatus, runVisualizationChecks } from './modules/utils/log';
 import {
     spawnCreeps,
     respawnDeadCreeps,
@@ -8,27 +8,34 @@ import {
 } from './modules/creeps/lifecycle';
 import { creepWorkers } from './modules/creeps';
 import { roomMaintenance } from './modules/rooms/maintenance';
+import { evaluateAllRooms } from './modules/rooms/evaluate';
 
 export const loop = () => {
     // 1. Clean stale memory and inactive creep references
     cleanMemory();
     cleanupInactiveCreeps();
 
-    // 2. Respawn dead/missing creeps (before evaluating new spawns)
+    // 2. Evaluate room status for multi-room awareness
+    evaluateAllRooms();
+
+    // 3. Respawn dead/missing creeps (before evaluating new spawns)
     respawnDeadCreeps();
 
-    // 2.5. Spawn replacements for near-death creeps
+    // 3.5. Spawn replacements for near-death creeps
     handleDyingCreeps();
 
-    // 3. Evaluate needs and spawn creeps
+    // 4. Evaluate needs and spawn creeps
     spawnCreeps();
 
-    // 4. Execute creep behaviors
+    // 5. Execute creep behaviors
     creepWorkers();
 
-    // 5. Room maintenance (ruins, roads, etc.)
+    // 6. Room maintenance (ruins, roads, etc.)
     roomMaintenance();
 
-    // 6. Log room status
+    // 7. Log room status
     logRoomStatus();
+
+    // 8. Run visualization checks (overlays, creep stats, tick counter)
+    runVisualizationChecks();
 };
