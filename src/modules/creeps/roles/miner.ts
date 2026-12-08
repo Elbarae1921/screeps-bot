@@ -66,8 +66,12 @@ export const minerLoop = (creep: Creep) => {
  * Transfer energy from the creep to a nearby container or spawn.
  */
 const depositEnergy = (creep: Creep) => {
+    const mem = creep.memory as any;
+    const room = creep.room;
+    if (!room) return;
+
     // 1. Try containers first (existing behavior)
-    const containers = creep.room.find(FIND_STRUCTURES, {
+    const containers = room.find(FIND_STRUCTURES, {
         filter: (s: Structure) => s.structureType === STRUCTURE_CONTAINER
     }) as StructureContainer[];
 
@@ -75,8 +79,11 @@ const depositEnergy = (creep: Creep) => {
         if (creep.pos.getRangeTo(container) <= 1) {
             const result = creep.transfer(container, RESOURCE_ENERGY);
             if (result === OK) {
-                const mem = creep.memory as any;
-                delete mem.source;
+                // Only clear source if it's no longer active
+                const activeSources = room.find(FIND_SOURCES_ACTIVE) as Source[];
+                if (mem.source && !activeSources.some(s => s.pos.toString() === mem.source)) {
+                    delete mem.source;
+                }
                 return;
             }
         }
@@ -91,8 +98,10 @@ const depositEnergy = (creep: Creep) => {
         } else {
             const result = creep.transfer(nearestExt, RESOURCE_ENERGY);
             if (result === OK) {
-                const mem = creep.memory as any;
-                delete mem.source;
+                const activeSources = room.find(FIND_SOURCES_ACTIVE) as Source[];
+                if (mem.source && !activeSources.some(s => s.pos.toString() === mem.source)) {
+                    delete mem.source;
+                }
                 return;
             }
         }
@@ -107,8 +116,10 @@ const depositEnergy = (creep: Creep) => {
         } else {
             const result = creep.transfer(nearestSpawn, RESOURCE_ENERGY);
             if (result === OK) {
-                const mem = creep.memory as any;
-                delete mem.source;
+                const activeSources = room.find(FIND_SOURCES_ACTIVE) as Source[];
+                if (mem.source && !activeSources.some(s => s.pos.toString() === mem.source)) {
+                    delete mem.source;
+                }
                 return;
             }
         }

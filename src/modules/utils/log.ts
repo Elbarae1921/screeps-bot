@@ -1,6 +1,6 @@
 import { CreepRole } from '../creeps/roles';
 import { getRoomEnergy, getRoomEnergyCapacity } from './objects';
-import { evaluateAllRooms, getSurplusRooms, getDeficitRooms } from '../rooms/evaluate';
+import { evaluateAllRooms, getSurplusRooms, getDeficitRooms, RoomStatus } from '../rooms/evaluate';
 import { DEFAULT_CONFIG } from '../../config';
 import { drawRoomOverlay, drawMultiRoomSummary } from './visualizer';
 
@@ -21,7 +21,7 @@ const ROLE_LABELS: Record<CreepRole, string> = {
  * Log a summary of room status to the console.
  * Includes energy levels, creep counts, and controller level.
  */
-export const logRoomStatus = (): void => {
+export const logRoomStatus = (roomStatuses?: RoomStatus[]): void => {
     const spawns = Object.values(Game.spawns);
 
     if (spawns.length === 0) {
@@ -85,15 +85,15 @@ export const logRoomStatus = (): void => {
         }
     }
 
-    // Multi-room summary
-    logMultiRoomSummary();
+    // Multi-room summary (use cached data if provided)
+    logMultiRoomSummary(roomStatuses);
 };
 
 /**
  * Log a summary of all rooms the bot is aware of.
  */
-const logMultiRoomSummary = (): void => {
-    const allRooms = evaluateAllRooms();
+const logMultiRoomSummary = (roomStatuses?: RoomStatus[]): void => {
+    const allRooms = roomStatuses ?? evaluateAllRooms();
     if (allRooms.length < 2) return;
 
     const surplus = getSurplusRooms(allRooms);
@@ -288,7 +288,7 @@ let lastStatsTick = 0;
  * Run visualization and logging updates based on frequency config.
  * Handles overlay drawing and stat logging with tick-based throttling.
  */
-export const runVisualizationChecks = (): void => {
+export const runVisualizationChecks = (roomStatuses?: RoomStatus[]): void => {
     const currentTick = Game.tick;
 
     // Room overlays
@@ -296,7 +296,7 @@ export const runVisualizationChecks = (): void => {
         const shouldOverlay = currentTick % DEFAULT_CONFIG.visualize.overlayFrequency === 0;
         if (shouldOverlay && currentTick !== lastOverlayTick) {
             lastOverlayTick = currentTick;
-            runOverlays();
+            runOverlays(roomStatuses);
         }
     }
 
@@ -318,20 +318,20 @@ export const runVisualizationChecks = (): void => {
 /**
  * Draw room overlays for all active rooms.
  */
-const runOverlays = (): void => {
+const runOverlays = (roomStatuses?: RoomStatus[]): void => {
     const primaryRoom = Object.keys(Game.spawns)[0];
 
     if (DEFAULT_CONFIG.visualize.overlayPrimaryRoomOnly && primaryRoom) {
-        drawRoomOverlay(primaryRoom);
+        drawRoomOverlay(primaryRoom, roomStatuses);
     } else {
-        const allRooms = evaluateAllRooms();
+        const allRooms = roomStatuses ?? evaluateAllRooms();
         for (const roomStatus of allRooms) {
-            drawRoomOverlay(roomStatus.name);
+            drawRoomOverlay(roomStatus.name, roomStatuses);
         }
     }
 
     // Multi-room summary on primary room minimap
     if (primaryRoom) {
-        drawMultiRoomSummary(primaryRoom);
+        drawMultiRoomSummary(primaryRoom, roomStatuses);
     }
 };

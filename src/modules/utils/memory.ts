@@ -1,4 +1,5 @@
 // ─── Memory management helpers: get/set creep memory, clean stale memory
+import { getBotRooms } from '../rooms/evaluate';
 
 // ─── Room Memory Helper ───────────────────────────────────────────
 
@@ -69,20 +70,7 @@ export const cleanCreepMemory = (): void => {
 export const cleanRoomMemory = (): void => {
     if (!Memory.rooms) return;
 
-    const activeRooms = new Set<string>();
-
-    // Mark rooms that still have our spawns
-    for (const spawn of Object.values(Game.spawns)) {
-        activeRooms.add(spawn.room.name);
-    }
-
-    // Also mark rooms referenced by creep memory (transporters, etc.)
-    for (const creep of Object.values(Game.creeps)) {
-        const mem = creep.memory as any | undefined;
-        if (mem?.target) {
-            activeRooms.add(mem.target);
-        }
-    }
+    const activeRooms = new Set(getBotRooms());
 
     // Delete stale room entries
     for (const roomName of Object.keys(Memory.rooms)) {

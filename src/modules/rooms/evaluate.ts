@@ -6,7 +6,7 @@ import { DEFAULT_CONFIG } from '../../config';
 
 // ─── Room Status ───────────────────────────────────────────────────
 
-interface RoomStatus {
+export interface RoomStatus {
     name: string;
     controllerLevel: number | null;
     hasTerminal: boolean;
@@ -43,7 +43,8 @@ export const evaluateRoom = (roomName: string): RoomStatus | null => {
         filter: s => s.structureType === STRUCTURE_EXTENSION
     }) as StructureExtension[];
 
-    const spawnEnergy = spawns.reduce((sum, s) => sum + (s.room?.energyAvailable ?? 0), 0);
+    const firstSpawn = spawns[0];
+    const spawnEnergy = firstSpawn?.room?.energyAvailable ?? 0;
     const extensionEnergy = extensions.reduce(
         (sum, e) => sum + (e.store?.getUsedCapacity() ?? 0),
         0
@@ -53,10 +54,7 @@ export const evaluateRoom = (roomName: string): RoomStatus | null => {
         (sum, e) => sum + (e.store?.getCapacity(RESOURCE_ENERGY) ?? 0),
         0
     );
-    const spawnCapacity = spawns.reduce(
-        (sum, s) => sum + (s.room?.energyCapacityAvailable ?? 0),
-        0
-    );
+    const spawnCapacity = firstSpawn?.room?.energyCapacityAvailable ?? 0;
     const totalCapacity = extensionCapacity + spawnCapacity;
 
     const constructionSites = room.find(FIND_MY_CONSTRUCTION_SITES) as ConstructionSite[];
@@ -110,6 +108,31 @@ export const evaluateRoom = (roomName: string): RoomStatus | null => {
 };
 
 // ─── Room Connections ──────────────────────────────────────────────
+
+/**
+ * Get all rooms the bot is aware of (rooms with spawns or creep targets).
+ * Used by evaluateAllRooms, cleanRoomMemory, and other room-scoping functions.
+ */
+export const getBotRooms = (): string[] => {
+    const rooms = new Set<string>();
+
+    // All rooms with our spawns
+    for (const spawn of Object.values(Game.spawns)) {
+        rooms.add(spawn.room.name);
+    }
+
+    // Rooms referenced by creep memory (transporter targets, etc.)
+    const roomNamePattern = /^W[0-9]+[NSEW][0-9]+$/;
+    for (const creep of Object.values(Game.creeps)) {
+        const mem = creep.memory as any | undefined;
+        const target = mem?.target;
+        if (target && typeof target === 'string' && roomNamePattern.test(target)) {
+            rooms.add(target);
+        }
+    }
+
+    return Array.from(rooms);
+};
 
 /**
  * Get all rooms that can be entered from the given room.
@@ -183,20 +206,7 @@ export const findExitToRoom = (fromRoom: Room, targetRoomName: string): number |
  * and return their status objects.
  */
 export const evaluateAllRooms = (): RoomStatus[] => {
-    const roomNames = new Set<string>();
-
-    // All rooms with our spawns
-    for (const spawn of Object.values(Game.spawns)) {
-        roomNames.add(spawn.room.name);
-    }
-
-    // Rooms referenced by creep memory (targets)
-    for (const creep of Object.values(Game.creeps)) {
-        const mem = creep.memory as any | undefined;
-        if (mem?.target) {
-            roomNames.add(mem.target);
-        }
-    }
+    const roomNames = getBotRooms();
 
     const statuses: RoomStatus[] = [];
     for (const roomName of roomNames) {

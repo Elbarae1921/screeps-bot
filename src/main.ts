@@ -15,8 +15,8 @@ export const loop = () => {
     cleanMemory();
     cleanupInactiveCreeps();
 
-    // 2. Evaluate room status for multi-room awareness
-    evaluateAllRooms();
+    // 2. Evaluate room status for multi-room awareness (cached for this tick)
+    const roomStatuses = evaluateAllRooms();
 
     // 3. Respawn dead/missing creeps (before evaluating new spawns)
     respawnDeadCreeps();
@@ -33,9 +33,9 @@ export const loop = () => {
     // 6. Room maintenance (ruins, roads, etc.)
     roomMaintenance();
 
-    // 7. Log room status
-    logRoomStatus();
+    // 7. Log room status (uses cached room statuses)
+    logRoomStatus(roomStatuses);
 
     // 8. Run visualization checks (overlays, creep stats, tick counter)
-    runVisualizationChecks();
+    runVisualizationChecks(roomStatuses);
 };

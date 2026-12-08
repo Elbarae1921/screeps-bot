@@ -75,13 +75,13 @@ export const calculateBodyCost = (parts: readonly BodyPart[]): number => {
  *
  * @param role - The creep role to build
  * @param availableEnergy - Total energy available in the room
- * @param buffer - Energy to reserve as safety buffer (default 500)
+ * @param buffer - Energy to reserve as safety buffer
  * @returns Array of body part type strings
  */
 export const getBodyParts = (
     role: CreepRole,
     availableEnergy: number,
-    buffer = 500
+    buffer: number
 ): BodyPart[] => {
     const config = SCALABLE_BODIES[role];
     if (!config) return [];
@@ -109,6 +109,6 @@ export const getBodyParts = (
  * Get the energy cost of the optimal body for a role at the given
  * room energy level (with the same buffer logic as getBodyParts).
  */
-export const getBodyCost = (role: CreepRole, availableEnergy: number, buffer = 500): number => {
+export const getBodyCost = (role: CreepRole, availableEnergy: number, buffer: number): number => {
     return calculateBodyCost(getBodyParts(role, availableEnergy, buffer));
 };

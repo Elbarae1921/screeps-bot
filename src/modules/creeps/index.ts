@@ -1,4 +1,4 @@
-import { CreepRole } from './roles';
+import { CreepRole, isValidRole } from './roles';
 
 // Import role handlers (implemented in Phase 2, Phase 4, and Phase 5)
 import { minerLoop } from './roles/miner';
@@ -20,11 +20,19 @@ export const creepWorkers = () => {
         upgrader: upgraderLoop,
         builder: builderLoop,
         transporter: transporterLoop,
-        attacker: () => {
-            /* Phase 5: implement attacker */
+        attacker: (creep: Creep) => {
+            if (Game.tick % 100 === 0) {
+                console.warn(
+                    `[bot] Attacker role is not yet implemented — creep ${creep.name} is idle`
+                );
+            }
         },
-        healer: () => {
-            /* Phase 5: implement healer */
+        healer: (creep: Creep) => {
+            if (Game.tick % 100 === 0) {
+                console.warn(
+                    `[bot] Healer role is not yet implemented — creep ${creep.name} is idle`
+                );
+            }
         },
         claimer: claimerLoop
     };
@@ -32,7 +40,8 @@ export const creepWorkers = () => {
     // Process all creeps, grouped by role
     const allCreeps = Object.values(Game.creeps);
     for (const creep of allCreeps) {
-        const role = (creep.memory as any)?.role as CreepRole;
+        const role = (creep.memory as any)?.role;
+        if (!isValidRole(role)) continue; // Skip creeps with unknown/corrupted roles
         const handler = roleHandlerMap[role];
         if (handler) {
             handler(creep);

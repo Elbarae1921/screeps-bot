@@ -2,9 +2,7 @@ import { CreepRole } from '../creeps/roles';
 import { DEFAULT_CREEP_COUNTS, ROLE_PRIORITY, DEFAULT_CONFIG } from '../../config';
 import { getCreepsByRole, getSpawns, getRoomEnergy } from '../utils/objects';
 import { getBodyParts, calculateBodyCost } from './bodyBuilders';
-
-const ENERGY_BUFFER = 500;
-const CREEP_DEATH_THRESHOLD = 100;
+import { SpawnOptions } from '../../declarations';
 
 // ─── Energy Reservation ───────────────────────────────────────────
 // Reserve a portion of room energy for each pending spawn to prevent
@@ -55,7 +53,7 @@ const getAvailableEnergyForSpawning = (): number => {
     const reserved = getReservedEnergy();
 
     // Reserve a safety buffer so spawns always have enough to finish
-    const usable = Math.max(0, energyAvailable - reserved - ENERGY_BUFFER);
+    const usable = Math.max(0, energyAvailable - reserved - DEFAULT_CONFIG.energyBuffer);
 
     return usable;
 };
@@ -68,7 +66,7 @@ const getAvailableEnergyForSpawning = (): number => {
 const trySpawnCreep = (role: CreepRole): boolean => {
     // Calculate energy-aware body based on current room energy
     const roomEnergy = getRoomEnergy();
-    const body = getBodyParts(role, roomEnergy);
+    const body = getBodyParts(role, roomEnergy, DEFAULT_CONFIG.energyBuffer);
     const energyNeeded = calculateBodyCost(body);
     const available = getAvailableEnergyForSpawning();
 
@@ -84,11 +82,10 @@ const trySpawnCreep = (role: CreepRole): boolean => {
         if (!spawn.spawning) {
             const name = getCreepName(role);
             try {
-                spawn.spawnCreep(
-                    [...body],
-                    name,
-                    DEFAULT_CONFIG.spawnSign as Parameters<typeof spawn.spawnCreep>[2]
-                );
+                spawn.spawnCreep([...body], name, {
+                    sign: DEFAULT_CONFIG.spawnSign.sign,
+                    color: DEFAULT_CONFIG.spawnSign.color
+                } as SpawnOptions);
                 return true;
             } catch {
                 // Spawn failed — un-reserve and try next spawn
@@ -189,7 +186,7 @@ export const respawnDeadCreeps = (): void => {
  */
 export const getNearDeathCreeps = (): string[] => {
     return Object.values(Game.creeps)
-        .filter(c => c.ticksToLive && c.ticksToLive < CREEP_DEATH_THRESHOLD)
+        .filter(c => c.ticksToLive && c.ticksToLive < DEFAULT_CONFIG.creepDeathThreshold)
         .map(c => c.name);
 };
 
@@ -212,11 +209,11 @@ export const handleDyingCreeps = (): void => {
         // Check if this role is still needed
         const neededCount = DEFAULT_CREEP_COUNTS[role] ?? 0;
         const currentCount = getCreepsByRole(role).length;
-        if (currentCount >= neededCount) continue;
+        if (currentCount >= neededCount) continue; // Role at capacity — try next dying creep
 
-        // Only spawn one replacement per tick
-        if (trySpawnCreep(role)) return;
-        break;
+        // Attempt spawn (one per tick)
+        if (trySpawnCreep(role)) return; // Success — done this tick
+        break; // Failed — no point trying other creeps (likely energy issue)
     }
 };
 

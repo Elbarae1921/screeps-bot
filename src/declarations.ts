@@ -2,6 +2,17 @@
 
 import { BodyPart } from './config';
 
+// ─── SpawnOptions type (extends @types/screeps with missing sign and color properties) ──
+
+/**
+ * Spawn options that include the `sign` and `color` properties
+ * supported by Screeps but missing from `@types/screeps`.
+ */
+export type SpawnOptions = Parameters<StructureSpawn['spawnCreep']>[2] & {
+    sign?: boolean;
+    color?: ColorConstant | number;
+};
+
 // ─── Bot Memory Types ─────────────────────────────────────────────
 
 export interface CreepMemory {
@@ -30,23 +41,6 @@ declare global {
         controllerLevel?: number;
         terminalEnergy?: number;
         hasTerminal?: boolean;
-    }
-
-    // ─── Custom Property Shorthands on Room ───────────────────────
-    interface Room {
-        containers: RoomPosition[];
-        roadPositions: Set<RoomPosition>;
-    }
-
-    // ─── Custom Property Shorthands on Structure ──────────────────
-    interface Structure {
-        isDamaged: boolean;
-    }
-
-    // ─── Extend SpawnOptions with missing Screeps options ─────────
-    interface SpawnOptions {
-        color?: ColorConstant;
-        sign?: boolean;
     }
 
     // ─── Ensure tick is available on Game (World feature) ─────────

@@ -2,7 +2,7 @@
 // Draws room status overlays on the minimap using RoomVisual API.
 // Provides at-a-glance status without opening the console.
 
-import { evaluateAllRooms, getSurplusRooms, getDeficitRooms } from '../rooms/evaluate';
+import { evaluateAllRooms, getSurplusRooms, getDeficitRooms, RoomStatus } from '../rooms/evaluate';
 
 // ─── Economy Health Color ────────────────────────────────────────
 
@@ -49,7 +49,7 @@ const getHealthLabel = (health: number, status: string): string => {
  * Draw a status overlay on a room's minimap.
  * Shows: room name, economy health, controller level, energy status.
  */
-export const drawRoomOverlay = (roomName: string): void => {
+export const drawRoomOverlay = (roomName: string, roomStatuses?: RoomStatus[]): void => {
     const room = Game.rooms[roomName];
     if (!room) return;
 
@@ -65,9 +65,10 @@ export const drawRoomOverlay = (roomName: string): void => {
     // Room name header
     visual.text(roomName, new RoomPosition(ox, oy, roomName), style);
 
-    // Evaluate room status
-    const statuses = evaluateAllRooms();
-    const roomStatus = statuses.find(s => s.name === roomName);
+    // Use cached status if provided, otherwise evaluate
+    const roomStatus =
+        roomStatuses?.find(s => s.name === roomName) ??
+        evaluateAllRooms().find(s => s.name === roomName);
 
     if (!roomStatus) return;
 
@@ -136,8 +137,11 @@ export const drawRoomOverlay = (roomName: string): void => {
  * Draw a compact summary on the minimap of the primary room
  * showing the status of all other rooms the bot manages.
  */
-export const drawMultiRoomSummary = (primaryRoomName: string): void => {
-    const allRooms = evaluateAllRooms();
+export const drawMultiRoomSummary = (
+    primaryRoomName: string,
+    roomStatuses?: RoomStatus[]
+): void => {
+    const allRooms = roomStatuses ?? evaluateAllRooms();
     if (allRooms.length < 2) return;
 
     const room = Game.rooms[primaryRoomName];

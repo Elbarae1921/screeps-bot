@@ -180,16 +180,18 @@ export const MEMORY = DEFAULT_CONFIG.memory;
 
 /**
  * Get creep counts for a specific room, merging defaults with overrides.
+ * Returns a new merged object only when a room override exists;
+ * otherwise returns a reference to the default counts to avoid GC pressure.
  */
 export const getRoomCreepCounts = (roomName: string): Record<string, number> => {
     const roomConfig = DEFAULT_CONFIG.roomConfigs.find(c => c.room === roomName);
-    const counts = { ...DEFAULT_CONFIG.defaultCreepCounts };
-
-    if (roomConfig?.counts) {
-        Object.assign(counts, roomConfig.counts);
+    if (!roomConfig?.counts) {
+        // No override — return reference to defaults directly
+        return DEFAULT_CONFIG.defaultCreepCounts;
     }
 
-    return counts;
+    // Merge defaults with room-specific override
+    return { ...DEFAULT_CONFIG.defaultCreepCounts, ...roomConfig.counts };
 };
 
 /**

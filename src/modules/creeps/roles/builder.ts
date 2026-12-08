@@ -100,6 +100,7 @@ const buildConstructionSite = (creep: Creep, site: ConstructionSite) => {
         const cap = creep.store.getCapacity(RESOURCE_ENERGY) ?? 0;
         if (used < cap * 0.1) {
             // Almost empty — go get more energy
+            return;
         }
     } else if (result === ERR_NOT_IN_RANGE) {
         moveTo(creep, site.pos);
@@ -149,6 +150,7 @@ const repairDamagedStructures = (creep: Creep, room: Room) => {
         const cap = creep.store.getCapacity(RESOURCE_ENERGY) ?? 0;
         if (used < cap * 0.1) {
             // Almost empty — will go get more next tick
+            return;
         }
     } else if (result === ERR_NOT_IN_RANGE) {
         moveToStructure(creep, target);

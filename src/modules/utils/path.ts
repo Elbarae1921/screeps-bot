@@ -36,11 +36,9 @@ export const findDirectionTo = (from: RoomPosition, to: RoomPosition): Direction
 // ─── Move Helpers ─────────────────────────────────────────────────
 
 /**
- * Move a creep toward a target position using simple directional logic.
+ * Move a creep toward a target position with proper pathfinding.
+ * Uses the built-in moveByPath which handles obstacles correctly.
  * Returns the result of the move action.
- *
- * Note: This is a simple hop-by-hop approach. For complex paths,
- * use creep.moveTo() directly.
  */
 export const moveTo = (creep: Creep, target: RoomPosition, opts?: { range?: number }): number => {
     const range = opts?.range ?? 1;
@@ -50,12 +48,21 @@ export const moveTo = (creep: Creep, target: RoomPosition, opts?: { range?: numb
         return OK;
     }
 
-    const direction = findDirectionTo(creep.pos, target);
-    if (direction === 0) {
-        return OK;
+    // Use the room's pathfinder for obstacle avoidance
+    const path = creep.room?.findPath(creep.pos, target, {
+        ignoreCreeps: false,
+        ignoreDestructibleStructures: true,
+        maxOps: 2000
+    });
+
+    if (!path || path.length === 0) {
+        // No path found — try moving directly (may fail if blocked)
+        const direction = findDirectionTo(creep.pos, target);
+        if (direction === 0) return OK;
+        return creep.move(direction);
     }
 
-    return creep.move(direction);
+    return moveByPath(creep, path);
 };
 
 /**

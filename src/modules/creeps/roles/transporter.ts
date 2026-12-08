@@ -212,11 +212,9 @@ const checkRoomSurplus = (room: Room): boolean => {
     }) as StructureSpawn[];
     if (spawns.length === 0) return false;
 
-    const totalEnergy = spawns.reduce((sum, s) => sum + (s.room?.energyAvailable ?? 0), 0);
-    const totalCapacity = spawns.reduce(
-        (sum, s) => sum + (s.room?.energyCapacityAvailable ?? 0),
-        0
-    );
+    const firstSpawn = spawns[0];
+    const totalEnergy = firstSpawn?.room?.energyAvailable ?? 0;
+    const totalCapacity = firstSpawn?.room?.energyCapacityAvailable ?? 0;
     const ratio = totalCapacity > 0 ? totalEnergy / totalCapacity : 0;
 
     // Also factor in terminal energy if available
@@ -281,7 +279,7 @@ const navigateToRoom = (creep: Creep, targetRoomName: string) => {
 
     if (exitDir === null) {
         // No known exit — cache exits and try again next tick
-        cacheExits(room);
+        cacheExits(creep);
         return;
     }
 
@@ -320,14 +318,14 @@ const getCachedExit = (
 };
 
 /**
- * Cache all exit directions from the current room.
+ * Cache all exit directions from the creep's current room.
+ * Writes to the calling creep's memory to avoid cross-creep corruption.
  */
-const cacheExits = (room: Room) => {
-    const mem = Game.creeps[Object.values(Game.creeps)[0]?.name]?.memory as
-        | TransporterMemory
-        | undefined;
-    if (!mem) return;
+const cacheExits = (creep: Creep) => {
+    const room = creep.room;
+    if (!room) return;
 
+    const mem = creep.memory as TransporterMemory;
     const exits: Array<{ room: string; dir: number }> = [];
     const exitDirs = [FIND_EXIT_TOP, FIND_EXIT_RIGHT, FIND_EXIT_BOTTOM, FIND_EXIT_LEFT];
 

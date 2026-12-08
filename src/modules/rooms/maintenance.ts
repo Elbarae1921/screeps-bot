@@ -1,16 +1,6 @@
+import { getBotRooms } from '../rooms/evaluate';
 import { findConstructionSites, getExtensions, isDamaged } from '../utils/objects';
 import { createConstructionSite } from './build';
-
-/**
- * All room names the bot is aware of (rooms with spawns or creep targets).
- */
-const getBotRooms = (): string[] => {
-    const rooms = new Set<string>();
-    for (const spawn of Object.values(Game.spawns)) {
-        rooms.add(spawn.room.name);
-    }
-    return Array.from(rooms);
-};
 
 // ─── Room Maintenance ─────────────────────────────────────────────
 
@@ -27,8 +17,9 @@ export const roomMaintenance = () => {
         if (!room) continue;
 
         recoverFromRuins(room);
-        maintainRoads(room);
-        reportMaintenanceStatus(room);
+        if (Game.tick % 100 === 0) {
+            reportMaintenanceStatus(room);
+        }
     }
 };
 
@@ -41,14 +32,34 @@ interface RuinWithStructure extends Ruin {
 /**
  * Scan ruins for destroyed structures and recreate construction sites.
  * Tracks recovered structures in memory to avoid repeated attempts.
+ * Stale entries are cleaned up when the ruin at that position no longer exists.
  */
 const recoverFromRuins = (room: Room) => {
     const roomName = room.name;
-    const recovered =
-        (Memory.rooms?.[roomName] as RoomMemory & { recoveredStructures?: Record<string, string> })
-            ?.recoveredStructures ?? {};
+    const roomMem = Memory.rooms?.[roomName] as
+        | (RoomMemory & { recoveredStructures?: Record<string, string> })
+        | undefined;
+    const recovered = roomMem?.recoveredStructures ?? {};
 
     const ruins = room.find(FIND_RUINS) as RuinWithStructure[];
+
+    // Build a set of current ruin positions
+    const currentRuinPositions = new Set(ruins.map(r => `${r.pos.x},${r.pos.y}`));
+
+    // Clean up stale entries — ruins that no longer exist were rebuilt or scavenged
+    const staleKeys = Object.keys(recovered).filter(key => !currentRuinPositions.has(key));
+    if (staleKeys.length > 0) {
+        for (const key of staleKeys) {
+            delete recovered[key];
+        }
+        Memory.rooms ??= {};
+        Memory.rooms[roomName] ??= {};
+        (
+            Memory.rooms[roomName] as Record<string, unknown> & {
+                recoveredStructures: Record<string, string>;
+            }
+        ).recoveredStructures = { ...recovered };
+    }
 
     for (const ruin of ruins) {
         const structureType = ruin.structureType;
@@ -68,27 +79,15 @@ const recoverFromRuins = (room: Room) => {
             // Mark as recovered so we don't repeatedly try
             Memory.rooms ??= {};
             Memory.rooms[roomName] ??= {};
-            const roomMem = Memory.rooms[roomName] as Record<string, unknown> & {
+            const roomMemTyped = Memory.rooms[roomName] as Record<string, unknown> & {
                 recoveredStructures: Record<string, string>;
             };
-            roomMem.recoveredStructures = {
+            roomMemTyped.recoveredStructures = {
                 ...recovered,
                 [key]: structureType
             };
         }
     }
-};
-
-// ─── Road Maintenance ─────────────────────────────────────────────
-
-/**
- * Track road maintenance status. Roads decay by ~100 HP per tick when creeps walk on them.
- * This is a placeholder for future road maintenance strategies.
- */
-const maintainRoads = (_room: Room) => {
-    // Roads decay over time and need to be rebuilt.
-    // The builder role handles new road construction via construction sites.
-    // Direct road repair is not available in Screeps.
 };
 
 // ─── Status Reporting ─────────────────────────────────────────────

@@ -50,21 +50,32 @@ export const getRoomEnergyCapacity = (): number => {
         (sum, ext) => sum + (ext.store.getCapacity(RESOURCE_ENERGY) ?? 0),
         0
     );
-    const spawnEnergy = spawns.reduce(
-        (sum, spawn) => sum + (spawn.room.energyCapacityAvailable ?? 0),
-        0
-    );
+    const firstSpawn = spawns[0];
+    const spawnEnergy = firstSpawn?.room?.energyCapacityAvailable ?? 0;
     return extensionCapacity + spawnEnergy;
 };
 
 /**
  * Get room available energy.
+ * Includes spawn energy, terminal energy, and extension energy for consistency
+ * with evaluateRoom() energy calculations.
  */
 export const getRoomEnergy = (): number => {
-    return Object.values(Game.spawns).reduce(
-        (sum, spawn) => sum + (spawn.room.energyAvailable ?? 0),
+    const spawns = Object.values(Game.spawns);
+    const extensions = getExtensions();
+
+    const spawnEnergy = spawns.reduce((sum, spawn) => sum + (spawn.room.energyAvailable ?? 0), 0);
+
+    const extensionEnergy = extensions.reduce(
+        (sum, ext) => sum + (ext.store?.getUsedCapacity() ?? 0),
         0
     );
+
+    // Include terminal energy if available
+    const terminal = spawns[0]?.room?.storage;
+    const terminalEnergy = terminal?.store?.getUsedCapacity() ?? 0;
+
+    return spawnEnergy + extensionEnergy + terminalEnergy;
 };
 
 // ─── Controller Resolution ────────────────────────────────────────
